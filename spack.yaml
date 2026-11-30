@@ -6,7 +6,7 @@ spack:
   specs:
   - cmake@3.30
   - ddc@0.15 +fft +pdi +splines
-  - ginkgo@1.9
+  - ginkgo@1.11
   - gmgpolar@2.3
   - googletest@1.14 +gmock
   - koliop@0.2
@@ -44,6 +44,8 @@ spack:
     all:
       variants: ~fortran ~mpi ~openmp cxxstd=17
       require: target=x86_64
+    cuda:
+      require: cuda@13
     blas:
       require: openblas@0.3
     lapack:

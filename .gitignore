@@ -4,6 +4,7 @@
 *.egg
 *.nc
 *.pyc
+__pycache__
 /log.build.*
 /log.prepare.*
 *.dump
