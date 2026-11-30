@@ -43,7 +43,7 @@ spack:
   packages:
     all:
       variants: ~fortran ~mpi ~openmp cxxstd=17
-      require: target=x86_64
+      require: target=x86_64_v3
     cuda:
       require: cuda@13
     blas:
