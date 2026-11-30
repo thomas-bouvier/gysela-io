@@ -10,16 +10,15 @@ spack:
   - gmgpolar@2.3
   - googletest@1.14 +gmock
   - koliop@0.2
-  - kokkos@4.7 +serial
-  - kokkos-fft@0.4 host_backend=fftw-serial
-  - kokkos-kernels@4.7
+  - kokkos@5.1 +serial
+  - kokkos-fft@1.1 host_backend=fftw-serial
+  - kokkos-kernels@5.1
   - kokkos-tools
   - lapack
   - mpi
   - paraconf@1.0
   - pdi@1.11
   - pdiplugin-decl-hdf5@1.11 +mpi
-  #- pdiplugin-decl-netcdf@1.11 +mpi
   - pdiplugin-mpi@1.11
   - pdiplugin-set-value@1.11
   - pdiplugin-trace@1.11
