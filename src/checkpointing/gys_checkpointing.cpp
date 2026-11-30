@@ -8,6 +8,7 @@
 #include <random>
 #include <stdexcept>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 #include <ddc/ddc.hpp>
@@ -83,6 +84,18 @@ void print_banner(int rank) {
   cout << "==========================================" << endl;
   cout << "           GYSELA MINI APP               " << endl;
   cout << "==========================================" << endl;
+}
+
+void print_execution_space(int rank) {
+  if (rank != 0) {
+    return;
+  }
+  // The default execution space differs from the host one only when a GPU
+  // backend was enabled at compile time.
+  bool const runs_on_gpu = !std::is_same_v<Kokkos::DefaultExecutionSpace,
+                                          Kokkos::DefaultHostExecutionSpace>;
+  cout << "Execution space: " << Kokkos::DefaultExecutionSpace::name()
+       << (runs_on_gpu ? " (GPU)" : " (CPU)") << endl;
 }
 
 IdxRangeSp init_species_from_yaml(PC_tree_t conf_gyselax) {
@@ -490,6 +503,7 @@ int main(int argc, char **argv) {
   std::vector<std::string> timing_names(6);
 
   print_banner(rank);
+  print_execution_space(rank);
   cout << "rank: " << rank << endl;
   //---------------------------------------------------------
   // Initialise the configuration
