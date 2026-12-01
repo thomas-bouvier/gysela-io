@@ -21,10 +21,30 @@ spack env create gysela-io spack.yaml
 spack env activate gysela-io && spack install
 ```
 
+On CINES Adastra, create the environment from `spack-adastra.yaml` instead:
+it reuses the system Cray MPICH and the ROCm stack through externals, so they
+are not rebuilt from source. To target the MI250X GPUs, edit the kokkos spec
+to `kokkos@5.1 +serial +rocm amdgpu_target=gfx90a` before concretizing.
+
+```bash
+spack env create gysela-io spack-adastra.yaml
+spack env activate gysela-io && spack install
+```
+
 Build the mini-app from the activated environment:
 
 ```bash
 cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE=gyselalibxx/toolchains/cpu.spack.gyselalibxx_env/toolchain.cmake
+cmake --build build -j 4 -t gys_checkpointing
+```
+
+On Adastra, compile with `hipcc` (required by the ROCm backend of Kokkos) and
+link the GPU transport layer of Cray MPICH:
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+      -DCMAKE_CXX_COMPILER=hipcc \
+      -DCMAKE_EXE_LINKER_FLAGS="-L/opt/cray/pe/mpich/8.1.30/gtl/lib -lmpi_gtl_hsa"
 cmake --build build -j 4 -t gys_checkpointing
 ```
 
@@ -66,6 +86,19 @@ mpirun -n <nprocs> ./build/simulations/checkpointing/gys_checkpointing simulatio
 
 ```bash
 ./simulations/checkpointing/oar_deisa-dask_launch_script.sh <nsimu_procs> <nworker_proc>
+```
+
+### Run with SLURM (e.g. Adastra)
+
+`mpirun` is not allowed there: MPI programs must be launched through `srun`.
+Get an allocation on one GPU, then run the SLURM variant of the launch script
+from the allocated node:
+
+```bash
+salloc --account=<project> --constraint=MI250 --nodes=1 \
+       --ntasks-per-node=1 --cpus-per-task=8 --gpus-per-node=1 --time=02:00:00
+srun --pty bash
+./simulations/checkpointing/slurm_deisa-dask_launch_script.sh <nsimu_procs> <nworker_proc>
 ```
 
 ## Configuration
