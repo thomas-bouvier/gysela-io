@@ -3,18 +3,21 @@
 # programs must be launched through srun (e.g. CINES Adastra, where plain
 # mpirun is not available).
 #
-# The script must run ON an allocated compute node, either interactively:
-#   salloc --account=<project> --constraint=MI250 --nodes=1 \
-#          --ntasks-per-node=1 --cpus-per-task=8 --gpus-per-node=1 \
-#          --time=02:00:00
-#   srun --pty bash
-#   ./simulations/checkpointing/slurm_deisa-dask_launch_script.sh 1 1
+# Run it as a batch job, the script itself being the batch program
+# (replace <project> below with your Adastra project):
+#   sbatch simulations/checkpointing/slurm_deisa-dask_launch_script.sh 1 1
 #
-# ... or as a batch job, where the script itself is the batch program:
-#   sbatch --account=<project> --constraint=MI250 --nodes=1 \
-#          --ntasks-per-node=1 --cpus-per-task=8 --gpus-per-node=1 \
-#          --time=02:00:00 \
-#          simulations/checkpointing/slurm_deisa-dask_launch_script.sh 1 1
+# Do NOT run it from `srun --pty bash`: that step holds the GPU of the
+# allocation, and the simulation step (`srun --gpus-per-task=1`) then never
+# starts (Slurm retries the step creation forever).
+
+#SBATCH --account=<project>
+#SBATCH --constraint=MI250
+#SBATCH --nodes=1
+#SBATCH --ntasks-per-node=1
+#SBATCH --cpus-per-task=8
+#SBATCH --gpus-per-node=1
+#SBATCH --time=00:15:00
 
 SIMU_NODES=${1:-1}
 DASK_WORKERS=${2:-1}

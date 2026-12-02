@@ -91,15 +91,16 @@ mpirun -n <nprocs> ./build/simulations/checkpointing/gys_checkpointing simulatio
 ### Run with SLURM (e.g. Adastra)
 
 `mpirun` is not allowed there: MPI programs must be launched through `srun`.
-Get an allocation on one GPU, then run the SLURM variant of the launch script
-from the allocated node:
+Submit the SLURM variant of the launch script as a batch job (replace
+`<project>` in its `#SBATCH` header with your Adastra project):
 
 ```bash
-salloc --account=<project> --constraint=MI250 --nodes=1 \
-       --ntasks-per-node=1 --cpus-per-task=8 --gpus-per-node=1 --time=02:00:00
-srun --pty bash
-./simulations/checkpointing/slurm_deisa-dask_launch_script.sh <nsimu_procs> <nworker_proc>
+sbatch simulations/checkpointing/slurm_deisa-dask_launch_script.sh <nsimu_procs> <nworker_proc>
 ```
+
+The job output lands in `slurm-<jobid>.out`. Do not run the script
+interactively from `srun --pty bash`: that step holds the GPU of the
+allocation, and the simulation step (`srun --gpus-per-task=1`) never starts.
 
 ## Configuration
 
