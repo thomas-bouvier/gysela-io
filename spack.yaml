@@ -39,7 +39,8 @@ spack:
     unify: true
   repos:
     builtin:
-      branch: releases/v2026.10
+      git: https://github.com/numpex/spack-packages.git
+      tag: v2026.10.2
   packages:
     all:
       variants: ~fortran ~mpi ~openmp cxxstd=17
