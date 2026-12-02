@@ -7,6 +7,9 @@
 # - MPI comes from the system Cray MPICH, reused as an external package
 # - The ROCm 6.3.3 stack is reused from /opt/rocm-6.3.3 instead of being built
 # - Everything is compiled by GCC 13.3.1 from the gcc-toolset-13 collection
+# - Run `module purge` before `spack install`: modules are loaded by default
+#   at login, and the Cray clang `cc` wrapper breaks rust-lld (Rust's default
+#   linker since Rust 1.90), which cargo calls through `cc`
 # - The gyselax patch repository provides a cray-mpich recipe aware of the
 #   GPU transport layer (GTL), so that GPU-aware MPI programs link correctly
 #
