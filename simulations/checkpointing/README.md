@@ -91,8 +91,9 @@ mpirun -n <nprocs> ./build/simulations/checkpointing/gys_checkpointing simulatio
 ### Run with SLURM (e.g. Adastra)
 
 `mpirun` is not allowed there: MPI programs must be launched through `srun`.
-Submit the SLURM variant of the launch script as a batch job (replace
-`<project>` in its `#SBATCH` header with your Adastra project):
+Submit the SLURM variant of the launch script as a batch job, from the root of
+the repository (replace `<project>` in its `#SBATCH` header with your Adastra
+project):
 
 ```bash
 sbatch simulations/checkpointing/slurm_deisa-dask_launch_script.sh <nsimu_procs> <nworker_proc>

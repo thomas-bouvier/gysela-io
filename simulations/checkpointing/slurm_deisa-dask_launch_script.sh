@@ -3,8 +3,8 @@
 # programs must be launched through srun (e.g. CINES Adastra, where plain
 # mpirun is not available).
 #
-# Run it as a batch job, the script itself being the batch program
-# (replace <project> below with your Adastra project):
+# Run it as a batch job, the script itself being the batch program, from the
+# root of the repository (replace <project> below with your Adastra project):
 #   sbatch simulations/checkpointing/slurm_deisa-dask_launch_script.sh 1 1
 #
 # Do NOT run it from `srun --pty bash`: that step holds the GPU of the
@@ -26,6 +26,16 @@ PDI_CONFIG=${3:-pdi_deisa.yaml}
 ANALYTICS_FILE=${4:-analytics.py}
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# sbatch executes a copy of this script from the Slurm spool directory, so
+# BASH_SOURCE points there instead of the original file: fall back to the
+# directory the job was submitted from (the repository root)
+if [ ! -f "$SCRIPT_DIR/activate_deisa_spack_env.sh" ]; then
+	SCRIPT_DIR="$SLURM_SUBMIT_DIR/simulations/checkpointing"
+fi
+if [ ! -f "$SCRIPT_DIR/activate_deisa_spack_env.sh" ]; then
+	echo "Cannot find activate_deisa_spack_env.sh: submit the job from the root of the repository" >&2
+	exit 1
+fi
 BASE_DIR="$(cd $SCRIPT_DIR/../.. && pwd)"
 
 . $SCRIPT_DIR/activate_deisa_spack_env.sh
@@ -48,6 +58,12 @@ dask_sch_pid=$!
 while ! [ -f $SCHEFILE ]; do
 	sleep 1
 	echo -n .
+	# fail fast if the scheduler died: its traceback is printed above
+	if ! kill -0 $dask_sch_pid 2>/dev/null; then
+		echo
+		echo "The dask scheduler failed to start" >&2
+		exit 1
+	fi
 done
 
 # python3 is provided by the Spack environment, jq may not be
